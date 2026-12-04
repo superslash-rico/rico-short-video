@@ -10,6 +10,8 @@ ROOT = Path(__file__).resolve().parents[1]
 DIMENSIONS = ("camera", "perspective", "element_scale")
 SCENE_CHECKS = ("mobile_readability", "occlusion_and_extrema", "adjacent_handoff")
 HOOK_CHECKS = ("subject_and_semantic_readability", "visual_extrema_and_edges", "settle_and_handoff")
+SCREEN_PHASES = ("first_frame", "hook_motion", "hook_readable", "body_motion", "body_readable")
+SCREEN_CHECKS = ("opening", "screen_and_operation", "type_motion_and_captions", "mix_technical")
 
 
 def digest(path):
@@ -43,6 +45,107 @@ def evidence(row, base, errors, label):
         errors.append(label + ": file missing or changed")
         return None
     return path
+
+
+def seconds(value):
+    return (not isinstance(value, bool) and isinstance(value, (int, float))
+            and math.isfinite(value) and value >= 0)
+
+
+def screen_check(record_path, stage):
+    path = Path(record_path).expanduser().resolve()
+    record = json.loads(path.read_text())
+    errors, pending = [], []
+    if record.get("schema_version") != 1 or not text(record.get("source_scan")):
+        errors.append("原片：记录完整扫描的素材与范围")
+    opening = record.get("opening") or {}
+    candidates = opening.get("candidates")
+    if not isinstance(candidates, list) or not candidates:
+        errors.append("首镜：需要可核对的真实候选")
+        candidates = []
+    ids = []
+    for row in candidates:
+        start, end = row.get("source_start_seconds"), row.get("source_end_seconds")
+        if (not all(text(row.get(k)) for k in ("id", "source", "visible_result"))
+                or not seconds(start) or not seconds(end) or start >= end):
+            errors.append("首镜候选：需标真实原片、源区间及可见内容")
+        ids.append(row.get("id"))
+    if len(ids) == 1 and not text(opening.get("single_candidate_reason")):
+        errors.append("首镜：比较全片候选，只有一处可用时说明原因")
+    if (len(set(ids)) != len(ids) or opening.get("selected_id") not in ids
+            or not text(opening.get("selection_reason"))):
+        errors.append("首镜：写明选择及其相对其他候选的依据")
+    start, hook = opening.get("timeline_start_seconds"), opening.get("hook_by_seconds")
+    if not seconds(start) or start != 0 or not seconds(hook) or hook > 3:
+        errors.append("开场：实拍首镜从 0 秒开始，前三秒交代看点")
+    picture = record.get("picture") or {}
+    layout = picture.get("layout")
+    if (layout not in ("full_frame", "full_width", "specific_exception")
+            or layout != "full_frame" and not text(picture.get("reason"))
+            or not text(picture.get("protected_content"))):
+        errors.append("画面：说明全幅或完整横宽、原因及要露出的关键界面；特殊处理需说明")
+    typography = record.get("type_motion") or {}
+    if any(not text(typography.get(k)) for k in ("opening_beat", "body_beat")):
+        errors.append("大字：记录开场和代表正文分别怎么动、在哪落定")
+    audio = record.get("audio") or {}
+    if not text(audio.get("original")):
+        errors.append("声音：记录原声的保留和避让方式")
+    for key, label in (("effects", "音效"), ("music", "配乐")):
+        row = audio.get(key) or {}
+        if row.get("use") is True:
+            if not all(text(row.get(k)) for k in ("source_and_rights", "placement")):
+                errors.append(label + "：记录使用条件及落点或音量安排")
+        elif row.get("use") is not False or not text(row.get("reason")):
+            errors.append(label + "：安排声音，或记录具体的省略理由")
+    stages = {"plan": (), "sample": ("sample",), "delivery": ("sample", "delivery")}
+    for name in stages[stage]:
+        report = record.get(name) or {}
+        output = report.get("output") or {}
+        evidence(output, path.parent, errors, name + "/编码视频")
+        duration = output.get("duration_seconds")
+        if not seconds(duration) or duration == 0:
+            errors.append(name + "：记录实际编码时长")
+        if not text(report.get("sequence_reference")):
+            errors.append(name + "：记录短样或交付版与当前工程的对应关系")
+        width = report.get("mobile_preview_width")
+        if not integer(width) or not 360 <= width <= 390:
+            errors.append(name + "：以 360–390 像素手机宽度检查实际输出")
+        rows = report.get("frames")
+        if not isinstance(rows, list) or any(not isinstance(r, dict) for r in rows):
+            rows = []
+        phases = {row.get("phase"): row for row in rows}
+        if len(phases) != len(rows) or set(phases) != set(SCREEN_PHASES):
+            errors.append(name + "：需首帧、开场动势和落定、正文动势和落定的编码帧")
+        hashes = []
+        times = []
+        for phase in SCREEN_PHASES:
+            row = phases.get(phase, {})
+            time = row.get("time_seconds")
+            if (not seconds(time) or not seconds(duration) or time >= duration
+                    or (phase == "first_frame" and time != 0)
+                    or (phase.startswith("hook_") and not 0 < time <= 3)):
+                errors.append(name + "/" + phase + "：抽帧时间不在预期区间")
+            times.append(time)
+            if row.get("output_sha256") != output.get("sha256") or not text(row.get("finding")):
+                errors.append(name + "/" + phase + "：需绑定当前编码件并写下观察")
+            evidence(row, path.parent, errors, name + "/" + phase)
+            hashes.append(row.get("sha256"))
+        if (all(seconds(t) for t in times) and
+                any(a >= b for a, b in zip(times, times[1:]))):
+            errors.append(name + "：抽帧时间必须分别对应开场和正文的连续变化")
+        if hashes[1] == hashes[2] or hashes[3] == hashes[4]:
+            errors.append(name + "：相同帧不能作为字效变化的证据")
+        checks = report.get("checks") or {}
+        for key in SCREEN_CHECKS:
+            item = checks.get(key) or {}
+            if item.get("status") != "pass" or not text(item.get("finding")):
+                errors.append(name + "/" + key + "：实际编码检查缺失或未通过")
+        audition = report.get("audition") or {}
+        if audition.get("status") not in ("pass", "partial", "not_checked") or not text(audition.get("finding")):
+            errors.append(name + "：记录实际试听范围或未检查原因")
+        elif audition["status"] != "pass":
+            pending.append(name + "：主观试听仍待核，按实际情况交付")
+    return {"ok": not errors, "stage": stage, "errors": errors, "pending_review": pending}
 
 
 def scene_rows(handoff):
@@ -295,6 +398,9 @@ def main():
     c = sub.add_parser("check")
     c.add_argument("--handoff", required=True)
     c.add_argument("--report", required=True)
+    c = sub.add_parser("screen", help="Check the screen-led short video plan or encoded reviews")
+    c.add_argument("--stage", choices=("plan", "sample", "delivery"), required=True)
+    c.add_argument("--record", required=True)
     a = p.parse_args()
     try:
         if a.command == "prepare":
@@ -305,6 +411,8 @@ def main():
             dest.parent.mkdir(parents=True, exist_ok=True)
             dest.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n")
             result = {"ok": True, "file": str(dest), "state": "template-not-checked"}
+        elif a.command == "screen":
+            result = screen_check(a.record, a.stage)
         else:
             result = check(a.handoff, a.report)
     except (OSError, ValueError, TypeError, KeyError, AttributeError) as e:

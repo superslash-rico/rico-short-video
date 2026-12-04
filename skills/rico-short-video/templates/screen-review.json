@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "source_scan": null,
+  "opening": {
+    "candidates": [
+      {"id": null, "source": null, "source_start_seconds": null, "source_end_seconds": null, "visible_result": null}
+    ],
+    "selected_id": null,
+    "single_candidate_reason": null,
+    "selection_reason": null,
+    "timeline_start_seconds": null,
+    "hook_by_seconds": null
+  },
+  "picture": {"layout": null, "protected_content": null, "reason": null},
+  "type_motion": {"opening_beat": null, "body_beat": null},
+  "audio": {
+    "original": null,
+    "effects": {"use": null, "source_and_rights": null, "placement": null, "reason": null},
+    "music": {"use": null, "source_and_rights": null, "placement": null, "reason": null}
+  },
+  "sample": null,
+  "delivery": null,
+  "encoded_review_template": {
+    "output": {"file": null, "sha256": null, "duration_seconds": null},
+    "sequence_reference": null,
+    "mobile_preview_width": null,
+    "frames": [
+      {"phase": "first_frame", "time_seconds": 0, "file": null, "sha256": null, "output_sha256": null, "finding": null},
+      {"phase": "hook_motion", "time_seconds": null, "file": null, "sha256": null, "output_sha256": null, "finding": null},
+      {"phase": "hook_readable", "time_seconds": null, "file": null, "sha256": null, "output_sha256": null, "finding": null},
+      {"phase": "body_motion", "time_seconds": null, "file": null, "sha256": null, "output_sha256": null, "finding": null},
+      {"phase": "body_readable", "time_seconds": null, "file": null, "sha256": null, "output_sha256": null, "finding": null}
+    ],
+    "checks": {
+      "opening": {"status": "not_checked", "finding": null},
+      "screen_and_operation": {"status": "not_checked", "finding": null},
+      "type_motion_and_captions": {"status": "not_checked", "finding": null},
+      "mix_technical": {"status": "not_checked", "finding": null}
+    },
+    "audition": {"status": "not_checked", "finding": null}
+  }
+}
