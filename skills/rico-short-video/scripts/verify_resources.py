@@ -2,6 +2,7 @@
 """Check public package references; optionally inspect only this user's own cache."""
 import argparse,json,re
 from pathlib import Path
+from fixed_outro import resolve as resolve_outro
 from paths import SKILL_ROOT,locations,private_file,public_file,digest
 
 def verify(check_media=False,check_private=False,data_root=None):
@@ -12,6 +13,11 @@ def verify(check_media=False,check_private=False,data_root=None):
    target=(doc.parent/link.strip('<>').split('#')[0]).resolve()
    if not target.is_relative_to(SKILL_ROOT) or not target.exists():errors.append({'source':doc.relative_to(SKILL_ROOT).as_posix(),'missing':link})
  if any(SKILL_ROOT.rglob('*.motion')):errors.append({'error':'Personal template packages must not be distributed'})
+ try:
+  resolve_outro()
+  counts['fixed_outro']=1
+ except (ValueError,OSError,KeyError,TypeError) as exc:
+  errors.append({'fixed_outro':str(exc)})
  counts['private_authorization']='not_checked'
  if check_private:
   journal=p['private_library']/'acquisitions.json'

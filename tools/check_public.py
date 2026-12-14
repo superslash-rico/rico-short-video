@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """Check the public tree without echoing suspected sensitive values."""
-import ast,json,re,sys
+import ast,hashlib,json,re,sys
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 SKIP={'.git','__pycache__','.artifacts','.venv'}
 MEDIA={'.motion','.mov','.mp4','.mp3','.wav','.png','.jpg','.jpeg','.zip'}
+# Only the approved distribution master, never a directory-wide media exception.
+OUTRO_PATH='skills/rico-short-video/references/outros/rico-six-comic-v3/outro.mp4'
+OUTRO_SHA256='771d17c4616ae385b8d6a455dde7251cba87171c692b6b6fb60d0bf4a1c90768'
 PATTERNS={
  'private_local_path':re.compile('/'+r'(?:Users|Volumes|private/var/folders|var/folders)/[^\s<>"\']+'),
  'internal_document_url':re.compile(r'https?://[^/\s]+\.(?:feishu|larksuite)\.(?:cn|com)/(?:sheets|docx|wiki|base)/'),
@@ -29,6 +32,10 @@ def check(root=ROOT):
   if p.is_symlink():issues.append({'path':rel.as_posix(),'kind':'symlink'});continue
   if not p.is_file():continue
   files.append(p)
+  if rel.as_posix()==OUTRO_PATH:
+   if p.stat().st_size!=10148041 or hashlib.sha256(p.read_bytes()).hexdigest()!=OUTRO_SHA256:
+    issues.append({'path':OUTRO_PATH,'kind':'unapproved_binary'})
+   continue
   if p.suffix.lower() in MEDIA:issues.append({'path':rel.as_posix(),'kind':'unapproved_binary'})
   if p.stat().st_size>2*1024*1024:issues.append({'path':rel.as_posix(),'kind':'unexpected_large_file'})
   try:text=p.read_text(encoding='utf-8')

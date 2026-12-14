@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "preset_id": "rico-six-comic-v3",
+  "name": "穿越数字 6 × 紫色漫画接力",
+  "approved": true,
+  "selected_on": "2026-12-14",
+  "scope": "Rico 本人后续短视频默认片尾，用户当次另有要求时除外。其他讲述者不得自动套用。",
+  "master": {
+    "file": "outro.mp4",
+    "sha256": "771d17c4616ae385b8d6a455dde7251cba87171c692b6b6fb60d0bf4a1c90768",
+    "bytes": 10148041,
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "duration_frames": 92,
+    "duration_seconds": 3.066666666666667,
+    "color_space": "SDR Rec.709",
+    "video_codec": "h264",
+    "audio_codec": "aac",
+    "mixed_sfx_included": true,
+    "speech_included": true,
+    "gain_db": 0
+  },
+  "entry": {
+    "source": {
+      "file": "entry.jsx",
+      "sha256": "2de87ae9cf4b54abc4b610e7bd0ff349b246b3e3b8fe6a81445971f2b8b1fd35",
+      "bytes": 2047
+    },
+    "properties": {
+      "file": "properties.json",
+      "sha256": "80e97abc3f9d56e4a4f757c248be3e21b344524bf51c1d1c8e387374c8b70b22",
+      "bytes": 435
+    },
+    "asset_duration_us": 870000,
+    "lead_frames": 9,
+    "source_in_us": 0
+  },
+  "whoosh": {
+    "name": "Deep Short Whoosh",
+    "library_id": "library:sound:deep-short-whoosh",
+    "lead_frames": 16,
+    "source_in_us": 0,
+    "gain_db": -7
+  },
+  "text": {
+    "call": "Rico 万能六步法",
+    "response": "就是好用！"
+  }
+}

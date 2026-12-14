@@ -2,13 +2,15 @@
 
 为短视频制作提供可复用的协作流程：**露脸口播、手机拍屏/录屏讲解、混合模式**。ChatCut负责主剪辑、字幕、声音和最终导出，原生可编辑源码按讲述创作MG动画；成片、封面、发布准备、复盘与归档在同一流程中接续。
 
-本仓库是轻量公开分发版，当前 `main` 为 **v0.6.4 / 来源技能修订60**。它提供工作流和辅助脚本，实际视频处理需要使用者自己的工具、素材及授权。露脸与手机单源拍屏已有制作案例；混合、双源同步、稳像/去频闪和自动跟踪仍按具体素材验证。
+本仓库是轻量公开分发版，当前 `main` 为 **v0.6.5 / 来源技能修订61**。它提供工作流和辅助脚本，实际视频处理需要使用者自己的工具、素材及授权。露脸与手机单源拍屏已有制作案例；混合、双源同步、稳像/去频闪和自动跟踪仍按具体素材验证。
 
 发布环节首先检测独立的蚁小二 `yixiaoer` 技能：有则直接调用，没有则先安装、核验后继续发布。剪辑端提前备齐最终MP4及SHA、独立封面、分平台文案、账号与发布设置、成片审核记录，汇总到本条 `发布准备/发布交接.md`。两个技能保持独立，蚁小二的发布实现和使用者认证配置不包含在本仓库中。
 
 v0.6.0 加入现场展示优先与视效钩子两种开场、口播约3秒画面变化与最长5秒镜头检查、Product Beam字幕配方、动作音效记录和D头像对话气泡片尾复用。镜头及素材关卡绑定实际输出和当前主分镜，延续肤色高光、同源单声单字幕、模块修改与依赖归档流程。详见[制作入口](skills/rico-short-video/references/next-video.md)、[开场设计](skills/rico-short-video/references/opening-hook-design.md)和[镜头检查](skills/rico-short-video/references/motion-review.md)。
 
 v0.6.3 增加[口播动效三阶段检查](skills/rico-short-video/references/motion-review.md#口播动效三阶段检查)。先按实拍和口播重音设计大字与图标，再用开场、正文、结尾编码短样验证，交付前对照全片构图与实际运动。
+
+v0.6.5 将「穿越数字 6 × 紫色漫画接力」设为 Rico 后续短视频的统一片尾。参考库包含[已批准的独立视频](skills/rico-short-video/references/outros/rico-six-comic-v3/outro.mp4)与[转场接入说明](skills/rico-short-video/references/fixed-outro.md)。
 
 v0.6.4 加入[软件应用图标验收](skills/rico-short-video/references/motion-review.md#软件应用图标验收)。主动展示的应用图标作为镜头视觉重点放大，随口播亮相，并在手机尺寸下复核短样和成片。
 
@@ -48,7 +50,7 @@ python3 <技能目录>/scripts/verify_resources.py
 
 Rico本人明确审核本次最终视频通过后，助手将准备好的发布包与已有授权交给独立蚁小二技能，沿用已确认的平台、本人账号和发布设置完成上传、文案封面适配、最终提交与结果核对。已有技能直接调用，缺失先安装再继续；不重复索取同一发布权限。其他使用者按自己的明确授权执行。当前用户要求草稿、暂停或指定排期时依其范围处理。用户明确说任务完成后，再核验依赖、清理过程文件并归档。详见[发布交接与准备清单](skills/rico-short-video/references/publishing.md)。
 
-Rico已选D头像对话气泡作为统一三秒片尾。复用时读取本机profile中的默认母版并核对摘要、取景、声音和总时长。个人照片与片尾视频由本人本机保存，安装用户按自身素材与许可处理。详见[片尾复用](skills/rico-short-video/references/fixed-outro.md)。
+为 Rico 剪辑时运行 python3 skills/rico-short-video/scripts/fixed_outro.py --cut-frame 644 --fps 30，按本条实际切点和帧率替换参数。先把数字 6 的收拢动画和前置音效叠到正文末尾，再播 92 帧的独立片尾。新安装无需旧头像和私人目录。其他讲述者请使用自己的结尾。详见[片尾复用](skills/rico-short-video/references/fixed-outro.md)。
 
 ## 更新给同事
 

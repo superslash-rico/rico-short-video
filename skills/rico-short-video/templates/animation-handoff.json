@@ -57,6 +57,8 @@
       "local_manifest_reference": null,
       "timeline_start_frame": null,
       "duration_frames": null,
+      "entry_range_frames": null,
+      "whoosh_range_frames": null,
       "mixed_sfx_included": null,
       "audio_owner_reference": null,
       "tail_join_and_final_frame_evidence": null,

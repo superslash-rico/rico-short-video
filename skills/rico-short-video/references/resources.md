@@ -4,7 +4,7 @@
 
 ## 当前制作资源
 
-- [fixed-outro.md](fixed-outro.md)：本人已选D“头像对话气泡”三秒统一片尾的定位、复用和接入检查。个人照片、批准MP4、源码与音效由本机profile.outro.manifest指向，不随公共Skill分发。
+- [片尾参考库](outros/rico-six-comic-v3/manifest.json)收录 Rico 选定的 [V3 独立视频](outros/rico-six-comic-v3/outro.mp4)、数字 6 入场和属性。按[复用说明](fixed-outro.md)校验并放置。现场原片、个人配置与工程留在本地。
 
 - [opening-hook-design.md](opening-hook-design.md)：已认可的前三秒主体保护、语义聚焦、分层短音效及回到内容的方法。
 - [motion-review.md](motion-review.md)、templates/motion-review.json与scripts/motion_gate.py：复用同一主分镜逐段记录镜头/透视/元素尺度和实际编码证据，拦截漏检及版本失配；不是自动审美或听审。

@@ -1,0 +1,26 @@
+[
+  {
+    "key": "blue",
+    "label": "品牌蓝紫",
+    "defaultValue": "#3C00BE",
+    "type": "color"
+  },
+  {
+    "key": "pink",
+    "label": "品牌亮紫",
+    "defaultValue": "#E802F8",
+    "type": "color"
+  },
+  {
+    "key": "ice",
+    "label": "冷光高亮",
+    "defaultValue": "#A8F6FF",
+    "type": "color"
+  },
+  {
+    "key": "night",
+    "label": "暗紫底色",
+    "defaultValue": "#100624",
+    "type": "color"
+  }
+]

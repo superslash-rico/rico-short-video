@@ -6,6 +6,7 @@ __pycache__/
 *.motion
 *.mov
 *.mp4
+!/skills/rico-short-video/references/outros/rico-six-comic-v3/outro.mp4
 *.wav
 *.mp3
 *.zip
