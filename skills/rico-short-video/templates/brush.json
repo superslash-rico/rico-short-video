@@ -1,0 +1,21 @@
+{
+  "source": "",
+  "captions": "",
+  "shots": [
+    {
+      "text": "",
+      "cue": null,
+      "start": null,
+      "end": null,
+      "scene": "",
+      "layout": "",
+      "motion": "",
+      "png": "",
+      "review": "",
+      "passed": false
+    }
+  ],
+  "skip_reason": "",
+  "output": "",
+  "output_sha256": ""
+}

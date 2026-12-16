@@ -5,7 +5,12 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 SKIP={'.git','__pycache__','.artifacts','.venv'}
 MEDIA={'.motion','.mov','.mp4','.mp3','.wav','.png','.jpg','.jpeg','.zip'}
-# Only the approved distribution master, never a directory-wide media exception.
+# Approved distribution files only, never a directory-wide media exception.
+COVERS={
+  "skills/rico-short-video/assets/covers/watercolor-16x9.png": "ecd84b8de8fc2123830d5213a25f9af8845ba3950b2abd861d5bd90c06b9c299",
+  "skills/rico-short-video/assets/covers/watercolor-3x4.png": "f733fef42fbba9640026a3778061fd05af541364610f8d893f90912bed4b108f",
+  "skills/rico-short-video/assets/covers/watercolor-4x3.png": "408333d2241ca600d97011b84fa22ab5d95041aa8fb9fd29c01a913bf9e11679"
+}
 OUTRO_PATH='skills/rico-short-video/references/outros/rico-six-comic-v3/outro.mp4'
 OUTRO_SHA256='771d17c4616ae385b8d6a455dde7251cba87171c692b6b6fb60d0bf4a1c90768'
 PATTERNS={
@@ -32,6 +37,10 @@ def check(root=ROOT):
   if p.is_symlink():issues.append({'path':rel.as_posix(),'kind':'symlink'});continue
   if not p.is_file():continue
   files.append(p)
+  if rel.as_posix() in COVERS:
+   if hashlib.sha256(p.read_bytes()).hexdigest()!=COVERS[rel.as_posix()]:
+    issues.append({'path':rel.as_posix(),'kind':'unapproved_binary'})
+   continue
   if rel.as_posix()==OUTRO_PATH:
    if p.stat().st_size!=10148041 or hashlib.sha256(p.read_bytes()).hexdigest()!=OUTRO_SHA256:
     issues.append({'path':OUTRO_PATH,'kind':'unapproved_binary'})
@@ -54,6 +63,8 @@ def check(root=ROOT):
     if ':' in target or target.startswith('#'):continue
     dest=(p.parent/target.split('#')[0]).resolve()
     if not dest.is_relative_to(root) or not dest.exists():issues.append({'path':rel.as_posix(),'kind':'broken_relative_link','target':target})
+ for asset in COVERS:
+  if not (root/asset).is_file():issues.append({'kind':'missing_cover','path':asset})
  skill=root/'skills/rico-short-video/SKILL.md'
  if not skill.is_file() or not skill.read_text().startswith('---\nname: rico-short-video\n'):issues.append({'kind':'skill_entry'})
  return {'status':'passed' if not issues else 'failed','files':len(files),'bytes':sum(p.stat().st_size for p in files),'issues':issues,'scope':'Automated checks supplement human review; not an absolute secret-free guarantee.'}

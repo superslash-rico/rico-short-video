@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
-  "revision": 61,
+  "revision": 62,
   "created_on": "2026-10-16",
-  "last_change": "Rico 后续短视频统一使用 V3 穿越数字 6 与紫色漫画接力，随技能提供独立片尾、前置转场和校验工具。",
-  "updated_at": "2026-12-14T11:12:57.966731+00:00",
+  "last_change": "逐镜绘制透明毛笔大字，加入三幅暗黑水彩封面及计划与交付核验。",
+  "updated_at": "2026-12-16T11:13:14.823812+00:00",
   "edition": "public",
-  "distribution_version": "0.6.5",
-  "source_revision": 61
+  "distribution_version": "0.7.0",
+  "source_revision": 62
 }
