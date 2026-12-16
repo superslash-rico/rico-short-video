@@ -5,3 +5,8 @@
 - Update public references separately from each machine's cache/account state. Third-party media remains official URLs; downloads are explicit and local.
 - Before release run tools/check_public.py, unit tests, and scripts/test_closeout.py. Check actual staged content and history, not only the working directory.
 - Public pushes/releases and outward messages require the current user's authorization. Do not assume task feedback authorizes public disclosure.
+
+## Main branch
+
+- Maintain this Skill on `main` only. Before editing, check local changes and fetch the remote. Fast-forward when possible. Preserve any divergent work and reconcile it on `main` without force-pushing.
+- For each approved public update, review the exact diff against `docs/PUBLICATION.md`, run the checks above, and sync `main` in the same task. Verify that the installed Skill matches the tracked files, local and GitHub commit IDs agree, and only `main` remains on each side. Report any pending changes or failed sync.
